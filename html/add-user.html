@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New User</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!--HEADER-->
+   <header class="main-header" id="appHeader">
+    <a id="headerHomeLink" href="#">
+      <img src="./images/full-logo.png" alt="SyncFinance Logo" class="full-logo">
+    </a>
+
+    <div class="header-right">
+      <a class="email-icon" id="emailLink" href="#">
+        <img src="./images/email-icon.png" alt="Email">
+      </a>
+
+      <div class="user" id="userProfile">
+        <img src="./images/user-profile.png" alt="User Profile Logo">
+
+        <div class="name-role">
+          <p id="headerUserName">User</p>
+          <p id="headerUserRole">Role</p>
+        </div>
+
+        <div class="user-menu" id="user-menu" aria-hidden="true" role="menu">
+          <button id="logout-btn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container" style="max-width:900px;">
+    <section class="page-title">
+      <h1>Add New User</h1>
+      <p class="subtitle">Create an account and assign a system role.</p>
+    </section>
+
+    <section class="panel is-active">
+      <form id="user-form" class="card-form" onsubmit="return false;">
+        <div class="form-grid">
+
+          <!-- First Name -->
+          <label>
+            <span>First Name*</span>
+            <input required type="text" id="fname" placeholder="John">
+          </label>
+
+          <!-- Last Name -->
+          <label>
+            <span>Last Name*</span>
+            <input required type="text" id="lname" placeholder="Smith">
+          </label>
+
+          <!-- Email -->
+          <label class="grid-span-2">
+            <span>Email Address*</span>
+            <input required type="email" id="email" placeholder="john.smith@example.com">
+          </label>
+
+          <!-- Role -->
+          <label>
+            <span>Role*</span>
+            <select required id="role">
+              <option value="" disabled selected>Select role…</option>
+              <option value="admin">Administrator</option>
+              <option value="manager">Manager</option>
+              <option value="accountant">Accountant</option>
+            </select>
+          </label>
+
+          <!-- Temporary Password (UI only for Sprint 1, backend will handle later) -->
+          <label>
+            <span>Temporary Password*</span>
+            <input required type="text" id="tempPass" placeholder="TempPass123!">
+          </label>
+
+        </div>
+
+        <div class="form-actions">
+          <button class="primary" id="saveUser">Create User</button>
+          <a href="./employees.html" class="ghost">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('saveUser').addEventListener('click', () => {
+      alert('User creation UI working. Backend will store user in database later.');
+    });
+
+
+
+    (function () {
+      const user = document.getElementById("userProfile");
+      const userName = document.getElementById("headerUserName");
+      const userRole = document.getElementById("headerUserRole");
+      const emailLink = document.getElementById("emailLink");
+      const homeLink = document.getElementById("headerHomeLink");
+      const logoutBtn = document.getElementById("logout-btn");
+      const menu = document.getElementById("user-menu");
+
+      // Load session
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("sf_session") || "null");
+      } catch {}
+
+      // Default fallback
+      if (!session) {
+        userName.textContent = "Guest";
+        userRole.textContent = "Not logged in";
+        emailLink.href = "#";
+        homeLink.href = "login.html";
+      } else {
+        // Update name + role
+        userName.textContent = session.name || "User";
+        userRole.textContent =
+          session.role === "admin"
+            ? "Administrator"
+            : session.role === "manager"
+            ? "Manager"
+            : session.role === "accountant"
+            ? "Accountant"
+            : "User";
+
+        // Update email link
+        if (session.role === "admin") emailLink.href = "admin-email.html";
+        if (session.role === "manager") emailLink.href = "manager-email.html";
+        if (session.role === "accountant") emailLink.href = "accountant-email.html";
+
+        // Update home link based on role
+        if (session.role === "admin") homeLink.href = "admin.html";
+        if (session.role === "manager") homeLink.href = "manager.html";
+        if (session.role === "accountant") homeLink.href = "accountant.html";
+      }
+
+      // Profile menu toggle
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        menu.setAttribute(
+          "aria-hidden",
+          String(!user.classList.contains("open"))
+        );
+      });
+
+      // Close on click away
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ESC closes menu
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("sf_session");
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+</body>
+</html>

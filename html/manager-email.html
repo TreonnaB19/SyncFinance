@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-role="manager">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Email — Manager</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+
+<body class="mail2-body">
+
+  <!--HEADER-->
+   <header class="main-header" id="appHeader">
+    <a id="headerHomeLink" href="#">
+      <img src="./images/full-logo.png" alt="SyncFinance Logo" class="full-logo">
+    </a>
+
+    <div class="header-right">
+      <a class="email-icon" id="emailLink" href="#">
+        <img src="./images/email-icon.png" alt="Email">
+      </a>
+
+      <div class="user" id="userProfile">
+        <img src="./images/user-profile.png" alt="User Profile Logo">
+
+        <div class="name-role">
+          <p id="headerUserName">User</p>
+          <p id="headerUserRole">Role</p>
+        </div>
+
+        <div class="user-menu" id="user-menu" aria-hidden="true" role="menu">
+          <button id="logout-btn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Email App Shell -->
+  <div class="mail2-shell">
+
+    <!-- Rail -->
+    <aside class="mail2-rail">
+      <button class="rail-btn is-active" data-folder="inbox">
+        <span class="label">Inbox</span>
+        <span class="count" id="countInbox">0</span>
+      </button>
+
+      <div class="rail-spacer"></div>
+
+      <button class="rail-btn" data-folder="spam">
+        <span class="label">Spam</span>
+        <span class="count" id="countSpam">0</span>
+      </button>
+
+      <button class="rail-btn" data-folder="trash">
+        <span class="label">Trash</span>
+        <span class="count" id="countTrash">0</span>
+      </button>
+    </aside>
+
+    <!-- List -->
+    <main class="mail2-main">
+      <div class="mail2-topbar">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Search emails…" />
+        </div>
+        <button id="composeBtn" class="compose-pill">
+          <span class="dot"></span> Compose
+        </button>
+      </div>
+
+      <section class="mail2-list" id="mailList"></section>
+    </main>
+
+    <!-- Read Panel (Initially Hidden) -->
+    <section class="mail2-read is-hidden" id="mailView">
+      <div class="empty-state">Select an email to read</div>
+    </section>
+
+  </div>
+
+  <!-- Compose Drawer -->
+  <section class="compose-drawer" id="composeDrawer" aria-hidden="true">
+    <form id="composeForm" class="compose-form" autocomplete="off">
+      <div class="compose-row">
+        <label>To
+          <select id="toRole">
+            <option value="admin">Jane Doe</option>
+            <option value="manager">Mark Green</option>
+            <option value="accountant">Alex Taylor</option>
+          </select>
+        </label>
+        <label>Subject <input id="subject" type="text" /></label>
+      </div>
+      <label>Message
+        <textarea id="body" rows="8" placeholder="Write your message…"></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="button" class="ghost" id="closeCompose">Close</button>
+        <button type="submit" class="primary">Send</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Email Engine -->
+  <script src="email.v2.js"></script>
+
+  <!-- Header + Routing + Hide/Show Read Panel -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      /* EMAIL LINK ROUTING */
+      const link = document.getElementById("emailLink");
+      try {
+        const session = JSON.parse(localStorage.getItem("sf_session") || "null");
+        if (session?.role === "admin") link.href = "admin-email.html";
+        else if (session?.role === "manager") link.href = "manager-email.html";
+        else if (session?.role === "accountant") link.href = "accountant-email.html";
+      } catch {}
+
+      /* HIDE READ PANE UNTIL CLICK */
+      const mailList = document.getElementById("mailList");
+      const mailView = document.getElementById("mailView");
+
+      if (mailList && mailView) {
+        mailList.addEventListener("click", () => {
+          mailView.classList.remove("is-hidden");
+        }, { once: true });
+      }
+    });
+
+
+
+    (function () {
+      const user = document.getElementById("userProfile");
+      const userName = document.getElementById("headerUserName");
+      const userRole = document.getElementById("headerUserRole");
+      const emailLink = document.getElementById("emailLink");
+      const homeLink = document.getElementById("headerHomeLink");
+      const logoutBtn = document.getElementById("logout-btn");
+      const menu = document.getElementById("user-menu");
+
+      // Load session
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("sf_session") || "null");
+      } catch {}
+
+      // Default fallback
+      if (!session) {
+        userName.textContent = "Guest";
+        userRole.textContent = "Not logged in";
+        emailLink.href = "#";
+        homeLink.href = "login.html";
+      } else {
+        // Update name + role
+        userName.textContent = session.name || "User";
+        userRole.textContent =
+          session.role === "admin"
+            ? "Administrator"
+            : session.role === "manager"
+            ? "Manager"
+            : session.role === "accountant"
+            ? "Accountant"
+            : "User";
+
+        // Update email link
+        if (session.role === "admin") emailLink.href = "admin-email.html";
+        if (session.role === "manager") emailLink.href = "manager-email.html";
+        if (session.role === "accountant") emailLink.href = "accountant-email.html";
+
+        // Update home link based on role
+        if (session.role === "admin") homeLink.href = "admin.html";
+        if (session.role === "manager") homeLink.href = "manager.html";
+        if (session.role === "accountant") homeLink.href = "accountant.html";
+      }
+
+      // Profile menu toggle
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        menu.setAttribute(
+          "aria-hidden",
+          String(!user.classList.contains("open"))
+        );
+      });
+
+      // Close on click away
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ESC closes menu
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("sf_session");
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+
+</body>
+</html>
+
+
+
+
+

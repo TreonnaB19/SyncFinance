@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accountant | SyncFinance</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --green: #22EE77;
+            --gold: #D4AF37;
+            --blue: #002D62;
+            --offwhite: #f5f7fb;
+            --jet: #333333;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: white;
+            color: var(--jet);
+            margin: 0;
+        }
+
+        main.mgr-main {
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto 40px;
+        }
+
+        .muted {
+            color: #666;
+        }
+
+        .mgr-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .mgr-top-row h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--blue);
+        }
+
+        .mgr-top-row p {
+            margin: 4px 0 0;
+            font-size: 0.9rem;
+        }
+
+        .mgr-section-title {
+            font-size: 1rem;
+            margin: 0 0 6px;
+            color: var(--blue);
+        }
+
+        .mgr-ratio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Ratio Cards - Admin Style */
+        .mgr-ratio-card {
+          border-radius: 14px;
+          padding: 14px 16px;
+          color: #6b7280;
+          font-size: 0.95rem;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        /* Colors (same style as admin ratios) */
+        .ratio-good {
+          background: #ecfdf3;
+          border-color: #bbf7d0;
+        }
+
+        .ratio-warn {
+          background: #fffbeb;
+          border-color: #fed7aa;
+        }
+
+        .ratio-bad {
+          background: #fef2f2;
+          border-color: #fecaca;
+        }
+
+        .ratio-label {
+          font-size: 0.8rem;
+          opacity: 0.9;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+          margin-bottom: 6px;
+        }
+
+        .ratio-value {
+          font-size: 1.4rem;
+          font-weight: 700;
+        }
+
+        .ratio-footnote {
+          font-size: 0.75rem;
+          opacity: 0.85;
+          margin-top: 6px;
+        }
+
+
+        .mgr-lower-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr);
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .mgr-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 12px 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            font-size: 0.9rem;
+        }
+
+        .mgr-card h2 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: var(--blue);
+        }
+
+        .mgr-message-list {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mgr-message-item {
+            padding: 6px 8px;
+            border-radius: 10px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .mgr-message-meta {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .mgr-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            border: 1px solid #e5e7eb;
+            background: #f3f4f6;
+            margin-left: 6px;
+        }
+
+        .mgr-badge-primary {
+            background: #e0ecff;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .mgr-empty-text {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        .mgr-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .mgr-hub-card {
+            display: block;
+            text-decoration: none;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 10px 12px;
+            color: #111827;
+            transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+            font-size: 0.9rem;
+        }
+
+        .mgr-hub-card h3 {
+            margin: 0 0 4px;
+            font-size: 0.95rem;
+        }
+
+        .mgr-hub-card p {
+            margin: 0 0 6px;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .mgr-hub-cta {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        .mgr-hub-card:hover {
+            background: #eef2ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+
+        .mgr-accounts-section {
+            margin-top: 20px;
+        }
+
+        .mgr-accounts-section h2 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: var(--blue);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f5f7fa;
+        }
+
+        tr.account-row {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        tr.account-row:hover {
+            background: #e0f2fe;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        @media (max-width: 900px) {
+            .mgr-lower-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="main-header" id="appHeader">
+    <a id="headerHomeLink" href="#">
+      <img src="./images/full-logo.png" alt="SyncFinance Logo" class="full-logo">
+    </a>
+
+    <div class="header-right">
+      <a class="email-icon" id="emailLink" href="#">
+        <img src="./images/email-icon.png" alt="Email">
+      </a>
+
+      <div class="user" id="userProfile">
+        <img src="./images/user-profile.png" alt="User Profile Logo">
+
+        <div class="name-role">
+          <p id="headerUserName">User</p>
+          <p id="headerUserRole">Role</p>
+        </div>
+
+        <div class="user-menu" id="user-menu" aria-hidden="true" role="menu">
+          <button id="logout-btn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mgr-main">
+    <section class="mgr-top-row">
+      <div>
+        <h1>Accountant dashboard</h1>
+      </div>
+        </section>
+
+        <!-- Ratios summary -->
+        <section aria-labelledby="mgrRatiosHeading">
+          <h2 id="mgrRatiosHeading" class="mgr-section-title">Key financial ratios</h2>
+          
+          <div class="mgr-ratio-grid">
+
+      <article class="mgr-ratio-card ratio-good">
+        <div class="ratio-label">Debt Ratio</div>
+        <div class="ratio-value">0.45</div>
+        
+      </article>
+
+      <article class="mgr-ratio-card ratio-warn">
+        <div class="ratio-label">Current Ratio</div>
+        <div class="ratio-value">1.25</div>
+        
+      </article>
+
+      <article class="mgr-ratio-card ratio-warn">
+        <div class="ratio-label">Quick Ratio</div>
+        <div class="ratio-value">0.95</div>
+        
+      </article>
+
+      <article class="mgr-ratio-card ratio-good">
+        <div class="ratio-label">Profit Margin</div>
+        <div class="ratio-value">12%</div>
+        
+      </article>
+
+      <article class="mgr-ratio-card ratio-good">
+        <div class="ratio-label">ROA</div>
+        <div class="ratio-value">7%</div>
+        
+      </article>
+
+      <article class="mgr-ratio-card ratio-bad">
+        <div class="ratio-label">Receivable Days</div>
+        <div class="ratio-value">52 Days</div>
+        
+      </article>
+
+    </div>
+
+    </section>
+
+    <!-- Lower grid: messages + manager tools (you can keep or adjust text for accountant if needed) -->
+    <section class="mgr-lower-grid" aria-label="Messages and manager tools">
+      <article class="mgr-card">
+        <h2>Important messages</h2>
+       
+
+        <ul class="mgr-message-list" id="mgrMessages"></ul>
+        <p class="mgr-empty-text" id="mgrMessagesEmpty" style="display:none;">
+          No messages at the moment. You&rsquo;ll see notifications here when new entries or reports need your attention.
+        </p>
+      </article>
+
+      <article class="mgr-card">
+        <h2>Accountant tools</h2>
+        
+
+        <div class="mgr-hub-grid">
+           <a class="mgr-hub-card" href="journal-entry.html">
+            <h3>New Journal Entry</h3>
+            <p>Create and submit a new journal entry.</p>
+            <span class="mgr-hub-cta">Open</span>
+          </a>
+
+          <a class="mgr-hub-card" href="journal.html">
+            <h3>All Journal Entries</h3>
+            <p>View your entries and track their status.</p>
+            <span class="mgr-hub-cta">Open</span>
+          </a>
+
+          <a class="mgr-hub-card" href="financial-reports.html">
+            <h3>Financial Reports</h3>
+            <p>Run the trial balance, income statement, and balance sheet.</p>
+            <span class="mgr-hub-cta">Open</span>
+          </a>
+
+         
+        </div>
+      </article>
+    </section>
+
+    <!-- Customer accounts -->
+    <section class="mgr-accounts-section" aria-label="Customer accounts">
+      <article class="mgr-card">
+        <h2>Customer accounts</h2>
+        <p class="muted" style="font-size:0.85rem; margin-bottom:8px;">
+          Select an account to view its ledger and activity.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID #</th>
+                <th>Customer Name</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th class="right">Current Balance</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-body">
+              <!-- Filled by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // ===== Profile menu & session =====
+    (function () {
+      function wireProfileMenu() {
+        const user = document.querySelector(".user");
+        if (!user) return;
+        const menu = user.querySelector("#user-menu");
+        const logoutBtn = user.querySelector("#logout-btn");
+
+        user.addEventListener("click", () => {
+          user.classList.toggle("open");
+          if (menu) menu.setAttribute("aria-hidden", String(!user.classList.contains("open")));
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!user.contains(e.target)) {
+            user.classList.remove("open");
+            if (menu) menu.setAttribute("aria-hidden", "true");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            user.classList.remove("open");
+            if (menu) menu.setAttribute("aria-hidden", "true");
+          }
+        });
+
+        if (logoutBtn) {
+          logoutBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            localStorage.removeItem("sf_session");
+            window.location.href = "login.html";
+          });
+        }
+
+        // Only override header if the logged-in role is *accountant*
+        try {
+          const session = JSON.parse(localStorage.getItem("sf_session") || "null");
+          if (session && session.role === "accountant") {
+            const nameEl = user.querySelector(".name-role p:first-child");
+            const roleEl = user.querySelector(".name-role p:last-child");
+            if (nameEl && session.name) nameEl.textContent = session.name;
+            if (roleEl) roleEl.textContent = "Accountant";
+          }
+        } catch {}
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", wireProfileMenu);
+      } else {
+        wireProfileMenu();
+      }
+    })();
+  
+    // ===== Customer accounts list =====
+    const sampleAccounts = [
+      { id: "1000", name: "Acme Corporation", type: "Business", status: "ACTIVE", balance: 12500.50 },
+    ];
+
+    function fmtMoney(n) {
+      return (+n || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function renderAccounts(accounts) {
+      const tbody = document.getElementById("accounts-body");
+      if (!accounts.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">No customer accounts found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = accounts.map(acc => `
+        <tr class="account-row" onclick="openAccount('${acc.id}')">
+          <td>${acc.id}</td>
+          <td>${acc.name}</td>
+          <td>${acc.type}</td>
+          <td>
+            <span class="status-pill ${acc.status === 'ACTIVE' ? 'status-active' : 'status-inactive'}">
+              ${acc.status}
+            </span>
+          </td>
+          <td class="right">${fmtMoney(acc.balance)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function openAccount(accountId) {
+      window.location.href = "acme-admin.html";
+    }
+
+
+    renderAccounts(sampleAccounts);
+  
+    // ===== Important messages (using localStorage journal entries) =====
+    (function () {
+      const JOURNAL_KEY = "sf_journal_entries";
+
+      function loadJournalEntries() {
+        try {
+          const raw = localStorage.getItem(JOURNAL_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const entries = loadJournalEntries();
+        const listEl = document.getElementById("mgrMessages");
+        const emptyEl = document.getElementById("mgrMessagesEmpty");
+        if (!listEl || !emptyEl) return;
+
+        listEl.innerHTML = "";
+
+        if (!entries.length) {
+          emptyEl.style.display = "block";
+          return;
+        }
+
+        emptyEl.style.display = "none";
+
+        const pendingCount = entries.length;
+
+        const li1 = document.createElement("li");
+        li1.className = "mgr-message-item";
+        li1.innerHTML = `
+          <div>
+            <strong>${pendingCount}</strong> adjusting journal entries stored.
+            <span class="mgr-badge mgr-badge-primary">Review</span>
+          </div>
+          <div class="mgr-message-meta">
+            Use the Journal Entries page to review items before finalizing reports.
+          </div>
+        `;
+        listEl.appendChild(li1);
+
+        const li2 = document.createElement("li");
+        li2.className = "mgr-message-item";
+        li2.innerHTML = `
+          <div>Month-end closing window coming up.</div>
+          <div class="mgr-message-meta">
+            Generate the trial balance, income statement, balance sheet, and retained earnings statement
+            for the selected period.
+          </div>
+        `;
+        listEl.appendChild(li2);
+      });
+    })();
+
+
+
+
+    (function () {
+      const user = document.getElementById("userProfile");
+      const userName = document.getElementById("headerUserName");
+      const userRole = document.getElementById("headerUserRole");
+      const emailLink = document.getElementById("emailLink");
+      const homeLink = document.getElementById("headerHomeLink");
+      const logoutBtn = document.getElementById("logout-btn");
+      const menu = document.getElementById("user-menu");
+
+      // Load session
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("sf_session") || "null");
+      } catch {}
+
+      // Default fallback
+      if (!session) {
+        userName.textContent = "Guest";
+        userRole.textContent = "Not logged in";
+        emailLink.href = "#";
+        homeLink.href = "login.html";
+      } else {
+        // Update name + role
+        userName.textContent = session.name || "User";
+        userRole.textContent =
+          session.role === "admin"
+            ? "Administrator"
+            : session.role === "manager"
+            ? "Manager"
+            : session.role === "accountant"
+            ? "Accountant"
+            : "User";
+
+        // Update email link
+        if (session.role === "admin") emailLink.href = "admin-email.html";
+        if (session.role === "manager") emailLink.href = "manager-email.html";
+        if (session.role === "accountant") emailLink.href = "accountant-email.html";
+
+        // Update home link based on role
+        if (session.role === "admin") homeLink.href = "admin.html";
+        if (session.role === "manager") homeLink.href = "manager.html";
+        if (session.role === "accountant") homeLink.href = "accountant.html";
+      }
+
+      // Profile menu toggle
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        menu.setAttribute(
+          "aria-hidden",
+          String(!user.classList.contains("open"))
+        );
+      });
+
+      // Close on click away
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ESC closes menu
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("sf_session");
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+
+
+
+  
+  </body>
+</html>
+

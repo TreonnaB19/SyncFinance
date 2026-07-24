@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACME - Client Chart of Accounts | SyncFinance</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="manager-ui.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@200..900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    body { margin: 0; }
+
+    .coa-main {
+      max-width: 1100px;
+      margin: 30px auto 40px;
+      padding: 0 20px 40px;
+    }
+
+    .coa-title {
+      font-family: "Inconsolata", monospace;
+      font-size: 2rem;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .coa-header-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .coa-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .coa-toolbar button {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+
+    .btn-add { color: #1d4ed8; }
+    .btn-deactivate { color: #b91c1c; }
+
+    /* Filters row: one dropdown + search */
+    .coa-filters-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-label {
+      color: #9ca3af;  /* grey label text */
+      font-weight: 500;
+    }
+
+    .filter-group select,
+    .filter-group input[type="search"] {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+      min-width: 180px;
+    }
+
+    .search-group input {
+      min-width: 220px;
+    }
+
+    /* Table layout */
+    .coa-table-wrap {
+      overflow: hidden;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.16);
+    }
+
+    table.coa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.coa-table thead {
+      background: #001f3f;
+      color: white;
+    }
+
+    table.coa-table th,
+    table.coa-table td {
+      padding: 10px 12px;
+    }
+
+    table.coa-table th {
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    td.right { text-align: right; }
+
+    table.coa-table th:nth-child(4),
+    table.coa-table td:nth-child(4) {
+      text-align: right !important;
+      padding-right: 16px;
+    }
+
+    table.coa-table th:nth-child(5),
+    table.coa-table td:nth-child(5) {
+      text-align: center !important;
+    }
+
+    tr.account-row { cursor: pointer; }
+    tr.account-row:nth-child(even) { background: #f9fafb; }
+    tr.account-row:hover { background: #e0f2fe !important; }
+
+    /* Details row styles */
+    tr.account-details {
+      background: #eef2ff !important;
+    }
+
+    .details-box {
+      background: #f3f4ff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 6px 0 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+
+    .details-box-group {
+      min-width: 180px;
+    }
+
+    .details-box-group p {
+      margin: 0 0 4px;
+    }
+
+    @media (max-width: 700px) {
+      .coa-filters-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .details-box {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="main-header" id="appHeader">
+    <a id="headerHomeLink" href="#">
+      <img src="./images/full-logo.png" alt="SyncFinance Logo" class="full-logo">
+    </a>
+
+    <div class="header-right">
+      <a class="email-icon" id="emailLink" href="#">
+        <img src="./images/email-icon.png" alt="Email">
+      </a>
+
+      <div class="user" id="userProfile">
+        <img src="./images/user-profile.png" alt="User Profile Logo">
+
+        <div class="name-role">
+          <p id="headerUserName">User</p>
+          <p id="headerUserRole">Role</p>
+        </div>
+
+        <div class="user-menu" id="user-menu" aria-hidden="true" role="menu">
+          <button id="logout-btn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="coa-main">
+    <div class="coa-header-row">
+      <h1 class="coa-title">ACME - Client Chart of Accounts</h1>
+
+      <div class="coa-toolbar">
+        <button class="btn-add" id="btnAddAccount">Add Account</button>
+        <button id="btnEditAccount">Edit</button>
+        <button class="btn-deactivate" id="btnDeactivateAccount">Deactivate</button>
+
+        <!-- NEW: Link to ACME General Ledger -->
+        <a href="ledger.html" class="btn-ledger">View General Ledger</a>
+      </div>
+    </div>
+
+
+    <!-- ONE combined filter dropdown + search -->
+    <section class="coa-filters-row">
+      <div class="filter-group">
+        <span class="filter-label">Filter</span>
+        <select id="filterCombined">
+          <option value="">All accounts</option>
+          <optgroup label="Category">
+            <option value="category:Asset">Assets</option>
+            <option value="category:Liability">Liabilities</option>
+            <option value="category:Equity">Equity</option>
+            <option value="category:Revenue">Revenue</option>
+            <option value="category:Cost of Goods">Cost of Goods</option>
+            <option value="category:Expense">Expenses</option>
+          </optgroup>
+          <optgroup label="Statement">
+            <option value="statement:BS">BS</option>
+            <option value="statement:IS">IS</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="filter-group search-group">
+        <span class="filter-label">Search</span>
+        <input
+          type="search"
+          id="searchAccounts"
+          placeholder="Search by number or name..."
+        />
+      </div>
+    </section>
+
+    <!-- Chart of Accounts Table -->
+    <section class="coa-table-wrap">
+      <table class="coa-table" aria-label="ACME client chart of accounts">
+        <thead>
+          <tr>
+            <th>Acct #</th>
+            <th>Account Name</th>
+            <th>Category</th>
+            <th class="right">Balance</th>
+            <th>Statement</th>
+          </tr>
+        </thead>
+        <tbody id="coaBody">
+
+          <!-- ASSETS -->
+          <tr class="account-row" data-account="1000">
+            <td>1000</td>
+            <td>Checking account</td>
+            <td>Asset</td>
+            <td class="right">15,800.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="1000" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 1000</p>
+                  <p><strong>Name:</strong> Checking account</p>
+                  <p><strong>Category:</strong> Asset</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 15,800.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="1010">
+            <td>1010</td>
+            <td>Accounts receivable</td>
+            <td>Asset</td>
+            <td class="right">4,200.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="1010" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 1010</p>
+                  <p><strong>Name:</strong> Accounts receivable</p>
+                  <p><strong>Category:</strong> Asset</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 4,200.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="1200">
+            <td>1200</td>
+            <td>Office equipment</td>
+            <td>Asset</td>
+            <td class="right">9,500.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="1200" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 1200</p>
+                  <p><strong>Name:</strong> Office equipment</p>
+                  <p><strong>Category:</strong> Asset</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 9,500.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- LIABILITIES -->
+          <tr class="account-row" data-account="2000">
+            <td>2000</td>
+            <td>Accounts payable</td>
+            <td>Liability</td>
+            <td class="right">2,750.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="2000" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 2000</p>
+                  <p><strong>Name:</strong> Accounts payable</p>
+                  <p><strong>Category:</strong> Liability</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Credit</p>
+                  <p><strong>Balance:</strong> 2,750.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="2100">
+            <td>2100</td>
+            <td>Credit card payable</td>
+            <td>Liability</td>
+            <td class="right">1,900.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="2100" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 2100</p>
+                  <p><strong>Name:</strong> Credit card payable</p>
+                  <p><strong>Category:</strong> Liability</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Credit</p>
+                  <p><strong>Balance:</strong> 1,900.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- EQUITY -->
+          <tr class="account-row" data-account="3000">
+            <td>3000</td>
+            <td>Owner’s earnings</td>
+            <td>Equity</td>
+            <td class="right">18,000.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="3000" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 3000</p>
+                  <p><strong>Name:</strong> Owner’s earnings</p>
+                  <p><strong>Category:</strong> Equity</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Credit</p>
+                  <p><strong>Balance:</strong> 18,000.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="3100">
+            <td>3100</td>
+            <td>Retained equity</td>
+            <td>Equity</td>
+            <td class="right">5,600.00</td>
+            <td>BS</td>
+          </tr>
+          <tr class="account-details" data-details="3100" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 3100</p>
+                  <p><strong>Name:</strong> Retained equity</p>
+                  <p><strong>Category:</strong> Equity</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Credit</p>
+                  <p><strong>Balance:</strong> 5,600.00</p>
+                  <p><strong>Statement:</strong> BS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- REVENUE -->
+          <tr class="account-row" data-account="4000">
+            <td>4000</td>
+            <td>Service revenue</td>
+            <td>Revenue</td>
+            <td class="right">22,300.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="4000" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 4000</p>
+                  <p><strong>Name:</strong> Service revenue</p>
+                  <p><strong>Category:</strong> Revenue</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Credit</p>
+                  <p><strong>Balance:</strong> 22,300.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="4100">
+            <td>4100</td>
+            <td>Advertising revenue</td>
+            <td>Revenue</td>
+            <td class="right">6,700.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="4100" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 4100</p>
+                  <p><strong>Name:</strong> Advertising revenue</p>
+                  <p><strong>Category:</strong> Revenue</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Credit</p>
+                  <p><strong>Balance:</strong> 6,700.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- COST OF GOODS -->
+          <tr class="account-row" data-account="5000">
+            <td>5000</td>
+            <td>Subcontracted labor</td>
+            <td>Cost of Goods</td>
+            <td class="right">8,200.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="5000" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 5000</p>
+                  <p><strong>Name:</strong> Subcontracted labor</p>
+                  <p><strong>Category:</strong> Cost of Goods</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 8,200.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="5100">
+            <td>5100</td>
+            <td>Project materials</td>
+            <td>Cost of Goods</td>
+            <td class="right">12,400.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="5100" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 5100</p>
+                  <p><strong>Name:</strong> Project materials</p>
+                  <p><strong>Category:</strong> Cost of Goods</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 12,400.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- EXPENSES -->
+          <tr class="account-row" data-account="6000">
+            <td>6000</td>
+            <td>Rent expense</td>
+            <td>Expense</td>
+            <td class="right">3,000.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="6000" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 6000</p>
+                  <p><strong>Name:</strong> Rent expense</p>
+                  <p><strong>Category:</strong> Expense</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 3,000.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="6100">
+            <td>6100</td>
+            <td>Payroll expense</td>
+            <td>Expense</td>
+            <td class="right">14,000.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="6100" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 6100</p>
+                  <p><strong>Name:</strong> Payroll expense</p>
+                  <p><strong>Category:</strong> Expense</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 14,000.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="6200">
+            <td>6200</td>
+            <td>Marketing expense</td>
+            <td>Expense</td>
+            <td class="right">1,250.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="6200" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 6200</p>
+                  <p><strong>Name:</strong> Marketing expense</p>
+                  <p><strong>Category:</strong> Expense</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 1,250.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="account-row" data-account="6300">
+            <td>6300</td>
+            <td>Software subscriptions</td>
+            <td>Expense</td>
+            <td class="right">840.00</td>
+            <td>IS</td>
+          </tr>
+          <tr class="account-details" data-details="6300" style="display:none;">
+            <td colspan="5">
+              <div class="details-box">
+                <div class="details-box-group">
+                  <p><strong>Account Number:</strong> 6300</p>
+                  <p><strong>Name:</strong> Software subscriptions</p>
+                  <p><strong>Category:</strong> Expense</p>
+                </div>
+                <div class="details-box-group">
+                  <p><strong>Normal Side:</strong> Debit</p>
+                  <p><strong>Balance:</strong> 840.00</p>
+                  <p><strong>Statement:</strong> IS</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    function applyFilters() {
+      const filterSelect = document.getElementById("filterCombined");
+      const searchInput = document.getElementById("searchAccounts");
+
+      const filterVal = filterSelect.value;
+      const searchVal = searchInput.value.trim().toLowerCase();
+
+      let categoryFilter = "";
+      let statementFilter = "";
+
+      if (filterVal.startsWith("category:")) {
+        categoryFilter = filterVal.split(":")[1];
+      } else if (filterVal.startsWith("statement:")) {
+        statementFilter = filterVal.split(":")[1];
+      }
+
+      const rows = document.querySelectorAll("tr.account-row");
+
+      rows.forEach((row) => {
+        const acct = row.dataset.account;
+        const name = row.children[1].textContent.toLowerCase();
+        const category = row.children[2].textContent;
+        const statement = row.children[4].textContent;
+
+        let visible = true;
+
+        if (categoryFilter && category !== categoryFilter) visible = false;
+        if (statementFilter && statement !== statementFilter) visible = false;
+        if (searchVal && !(
+          acct.toLowerCase().includes(searchVal) ||
+          name.includes(searchVal)
+        )) {
+          visible = false;
+        }
+
+        row.style.display = visible ? "" : "none";
+
+        const detailsRow = document.querySelector(
+          `.account-details[data-details="${acct}"]`
+        );
+        if (detailsRow && !visible) {
+          detailsRow.style.display = "none";
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const tbody = document.getElementById("coaBody");
+      if (!tbody) return;
+
+      // Row click → toggle details
+      tbody.addEventListener("click", (e) => {
+        const row = e.target.closest(".account-row");
+        if (!row) return;
+        if (row.style.display === "none") return; // if filtered out, ignore
+
+        const acct = row.dataset.account;
+        const detailsRow = document.querySelector(
+          `.account-details[data-details="${acct}"]`
+        );
+        if (!detailsRow) return;
+
+        const isHidden =
+          detailsRow.style.display === "none" || detailsRow.style.display === "";
+        detailsRow.style.display = isHidden ? "table-row" : "none";
+      });
+
+      // Hook up filter + search
+      document
+        .getElementById("filterCombined")
+        .addEventListener("change", applyFilters);
+      document
+        .getElementById("searchAccounts")
+        .addEventListener("input", applyFilters);
+
+      // Header/session stuff
+      const user = document.querySelector(".user");
+      if (user) {
+        const menu = user.querySelector("#user-menu");
+        const logoutBtn = user.querySelector("#logout-btn");
+
+        user.addEventListener("click", () => {
+          user.classList.toggle("open");
+          if (menu) {
+            menu.setAttribute(
+              "aria-hidden",
+              String(!user.classList.contains("open"))
+            );
+          }
+        });
+
+        document.addEventListener("click", (e2) => {
+          if (!user.contains(e2.target)) {
+            user.classList.remove("open");
+            if (menu) menu.setAttribute("aria-hidden", "true");
+          }
+        });
+
+        document.addEventListener("keydown", (e3) => {
+          if (e3.key === "Escape") {
+            user.classList.remove("open");
+            if (menu) menu.setAttribute("aria-hidden", "true");
+          }
+        });
+
+        if (logoutBtn) {
+          logoutBtn.addEventListener("click", (e4) => {
+            e4.stopPropagation();
+            localStorage.removeItem("sf_session");
+            window.location.href = "login.html";
+          });
+        }
+
+        try {
+          const session = JSON.parse(localStorage.getItem("sf_session") || "null");
+          if (session) {
+            const nameEl = user.querySelector(".name-role p:first-child");
+            const roleEl = user.querySelector(".name-role p:last-child");
+            if (nameEl && session.name) nameEl.textContent = session.name;
+            if (roleEl && session.role) {
+              let label = session.role;
+              if (label === "admin") label = "Administrator";
+              else label = label.charAt(0).toUpperCase() + label.slice(1);
+              roleEl.textContent = label;
+            }
+
+            const emailLink = document.getElementById("emailLink");
+            if (emailLink) {
+              if (session.role === "admin") emailLink.href = "admin-email.html";
+              if (session.role === "manager") emailLink.href = "manager-email.html";
+              if (session.role === "accountant") emailLink.href = "accountant-email.html";
+            }
+          }
+        } catch {}
+      }
+
+      // Demo button alerts
+      document
+        .getElementById("btnAddAccount")
+        ?.addEventListener("click", () =>
+          alert("Add Account: not implemented in this demo.")
+        );
+      document
+        .getElementById("btnEditAccount")
+        ?.addEventListener("click", () =>
+          alert("Edit: select an account row first (demo only).")
+        );
+      document
+        .getElementById("btnDeactivateAccount")
+        ?.addEventListener("click", () =>
+          alert("Deactivate: not implemented in this demo.")
+        );
+    });
+
+
+
+    (function () {
+      const user = document.getElementById("userProfile");
+      const userName = document.getElementById("headerUserName");
+      const userRole = document.getElementById("headerUserRole");
+      const emailLink = document.getElementById("emailLink");
+      const homeLink = document.getElementById("headerHomeLink");
+      const logoutBtn = document.getElementById("logout-btn");
+      const menu = document.getElementById("user-menu");
+
+      // Load session
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("sf_session") || "null");
+      } catch {}
+
+      // Default fallback
+      if (!session) {
+        userName.textContent = "Guest";
+        userRole.textContent = "Not logged in";
+        emailLink.href = "#";
+        homeLink.href = "login.html";
+      } else {
+        // Update name + role
+        userName.textContent = session.name || "User";
+        userRole.textContent =
+          session.role === "admin"
+            ? "Administrator"
+            : session.role === "manager"
+            ? "Manager"
+            : session.role === "accountant"
+            ? "Accountant"
+            : "User";
+
+        // Update email link
+        if (session.role === "admin") emailLink.href = "admin-email.html";
+        if (session.role === "manager") emailLink.href = "manager-email.html";
+        if (session.role === "accountant") emailLink.href = "accountant-email.html";
+
+        // Update home link based on role
+        if (session.role === "admin") homeLink.href = "admin.html";
+        if (session.role === "manager") homeLink.href = "manager.html";
+        if (session.role === "accountant") homeLink.href = "accountant.html";
+      }
+
+      // Profile menu toggle
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        menu.setAttribute(
+          "aria-hidden",
+          String(!user.classList.contains("open"))
+        );
+      });
+
+      // Close on click away
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ESC closes menu
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("sf_session");
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
+</html>
+
+

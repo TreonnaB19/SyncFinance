@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACME - General Ledger | SyncFinance</title>
+
+  <!-- Base styles -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="manager-ui.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@300;400;600&family=Source+Code+Pro:wght@300;400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Make sure the page and card are allowed to grow with the content */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: auto !important;
+      min-height: 100%;
+      overflow-y: auto !important;
+    }
+
+    main.company-layout {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px 40px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    .ledger-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 22px 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+
+      /* Force the card to expand with the table instead of clipping/scrolling */
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    .gl-head {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .gl-title {
+      font-family: "Inconsolata", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+
+    .gl-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .gl-stats .stat {
+      min-width: 140px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #f3f4ff;
+      font-size: 0.8rem;
+    }
+
+    .gl-stats .stat span {
+      display: block;
+      color: black;
+      margin-bottom: 3px;
+    }
+
+    .balance{
+      color: black;
+    }
+
+    .gl-stats .stat strong {
+      display: block;
+      font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo,
+        Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95rem;
+    }
+
+    .gl-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .gl-filters label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gl-filters input[type="date"],
+    .gl-filters input[type="search"] {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      font-size: 0.85rem;
+    }
+
+    .gl-filters input[type="search"] {
+      min-width: 210px;
+    }
+
+    .gl-table-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+      /* no max-height: let it grow */
+    }
+
+    /* FIX COLUMN ALIGNMENT FOR GENERAL LEDGER TABLE */
+.gl-table th:nth-child(1),
+.gl-table td:nth-child(1) {
+  width: 110px;     /* Account # */
+  text-align: left;
+}
+
+.gl-table th:nth-child(2),
+.gl-table td:nth-child(2) {
+  width: 190px;     /* Account Name */
+  text-align: left;
+}
+
+.gl-table th:nth-child(3),
+.gl-table td:nth-child(3) {
+  width: 120px;     /* Category */
+  text-align: left;
+}
+
+.gl-table th:nth-child(4),
+.gl-table td:nth-child(4) {
+  width: 120px;     /* Normal Side */
+  text-align: left;
+}
+
+.gl-table th:nth-child(5),
+.gl-table td:nth-child(5) {
+  width: 90px;      /* Statement */
+  text-align: left;
+}
+
+.gl-table th:nth-child(6),
+.gl-table td:nth-child(6),
+.gl-table th:nth-child(7),
+.gl-table td:nth-child(7),
+.gl-table th:nth-child(8),
+.gl-table td:nth-child(8),
+.gl-table th:nth-child(9),
+.gl-table td:nth-child(9) {
+  width: 140px;     /* Money columns: Starting, Debits, Credits, Ending */
+  text-align: right;
+  font-family: "Source Code Pro", monospace;
+}
+
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.ledger-table thead {
+      background: #001f3f;
+      color: #ffffff;
+    }
+
+    table.ledger-table th,
+    table.ledger-table td {
+      padding: 8px 10px;
+    }
+
+    table.ledger-table th {
+      text-align: left;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    table.ledger-table tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    table.ledger-table tbody tr:nth-child(odd) {
+      background: #ffffff;
+    }
+
+    table.ledger-table td.right {
+      text-align: right;
+      font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo,
+        Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    table.ledger-table a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo,
+        Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.8rem;
+    }
+
+    table.ledger-table a:hover {
+      text-decoration: underline;
+    }
+
+    #noEntriesMsg {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <!--HEADER-->
+   <header class="main-header" id="appHeader">
+    <a id="headerHomeLink" href="#">
+      <img src="./images/full-logo.png" alt="SyncFinance Logo" class="full-logo">
+    </a>
+
+    <div class="header-right">
+      <a class="email-icon" id="emailLink" href="#">
+        <img src="./images/email-icon.png" alt="Email">
+      </a>
+
+      <div class="user" id="userProfile">
+        <img src="./images/user-profile.png" alt="User Profile Logo">
+
+        <div class="name-role">
+          <p id="headerUserName">User</p>
+          <p id="headerUserRole">Role</p>
+        </div>
+
+        <div class="user-menu" id="user-menu" aria-hidden="true" role="menu">
+          <button id="logout-btn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="company-layout">
+    <section class="ledger-card">
+      <!-- Header + stats -->
+      <div class="gl-head">
+        <div>
+          <h1 class="gl-title">ACME - GENERAL LEDGER</h1>
+          
+        </div>
+
+        <div class="gl-stats">
+          <div class="stat">
+            <span>Starting Balance </span>
+            <strong id="startingBalance" class="balance">$0.00</strong>
+          </div>
+          <div class="stat">
+            <span>Total Debits </span>
+            <strong id="totalDebits" class="balance">$0.00</strong>
+          </div>
+          <div class="stat">
+            <span>Total Credits </span>
+            <strong id="totalCredits" class="balance">$0.00</strong>
+          </div>
+          <div class="stat">
+            <span>Ending Balance </span>
+            <strong id="endingBalance" class="balance">$0.00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table: one row per ACME account -->
+      <div class="gl-table-wrap">
+        <table class="ledger-table" aria-label="ACME General Ledger">
+          <thead>
+            <tr>
+              <th>Account #</th>
+              <th>Account Name</th>
+              <th>Category</th>
+              <th>Normal Side</th>
+              <th>Statement</th>
+              <th>Starting Balance</th>
+              <th>Total Debits</th>
+              <th>Total Credits</th>
+              <th>Ending Balance</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody">
+            <!-- rows filled by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <p id="noEntriesMsg" style="margin-top:10px;display:none;">
+        No accounts found.
+      </p>
+    </section>
+  </main>
+
+  <!-- Profile menu / logout -->
+  <script>
+    (function () {
+      const user = document.querySelector(".user");
+      if (!user) return;
+      const menu = user.querySelector("#user-menu");
+      const logoutBtn = user.querySelector("#logout-btn");
+
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        if (menu) {
+          menu.setAttribute(
+            "aria-hidden",
+            String(!user.classList.contains("open"))
+          );
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          if (menu) menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          if (menu) menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          localStorage.removeItem("sf_session");
+          window.location.href = "login.html";
+        });
+      }
+
+      // Optional: fill header name/role from stored session
+      try {
+        const session = JSON.parse(localStorage.getItem("sf_session") || "null");
+        if (session) {
+          const nameEl = user.querySelector(".name-role p:first-child");
+          const roleEl = user.querySelector(".name-role p:last-child");
+          if (nameEl && session.name) nameEl.textContent = session.name;
+          if (roleEl && session.role) {
+            let label = session.role;
+            if (label === "admin") label = "Administrator";
+            else label = label.charAt(0).toUpperCase() + label.slice(1);
+            roleEl.textContent = label;
+          }
+
+          const emailLink = document.getElementById("emailLink");
+          if (emailLink) {
+            if (session.role === "admin") emailLink.href = "admin-email.html";
+            if (session.role === "manager") emailLink.href = "manager-email.html";
+            if (session.role === "accountant") emailLink.href = "accountant-email.html";
+          }
+        }
+      } catch {}
+    })();
+  </script>
+
+  <!-- General Ledger logic -->
+  <script>
+    // ACME Chart of Accounts values copied from the ACME page
+    const ACME_ACCOUNTS = [
+      {
+        account_number: "1000",
+        account_name: "Checking account",
+        account_category: "Asset",
+        normal_side: "Debit",
+        initial_balance: 15800.0,
+        statement: "BS",
+      },
+      {
+        account_number: "1010",
+        account_name: "Accounts receivable",
+        account_category: "Asset",
+        normal_side: "Debit",
+        initial_balance: 4200.0,
+        statement: "BS",
+      },
+      {
+        account_number: "1200",
+        account_name: "Office equipment",
+        account_category: "Asset",
+        normal_side: "Debit",
+        initial_balance: 9500.0,
+        statement: "BS",
+      },
+      {
+        account_number: "2000",
+        account_name: "Accounts payable",
+        account_category: "Liability",
+        normal_side: "Credit",
+        initial_balance: 2750.0,
+        statement: "BS",
+      },
+      {
+        account_number: "2100",
+        account_name: "Credit card payable",
+        account_category: "Liability",
+        normal_side: "Credit",
+        initial_balance: 1900.0,
+        statement: "BS",
+      },
+      {
+        account_number: "3000",
+        account_name: "Owner’s earnings",
+        account_category: "Equity",
+        normal_side: "Credit",
+        initial_balance: 18000.0,
+        statement: "BS",
+      },
+      {
+        account_number: "3100",
+        account_name: "Retained equity",
+        account_category: "Equity",
+        normal_side: "Credit",
+        initial_balance: 5600.0,
+        statement: "BS",
+      },
+      {
+        account_number: "4000",
+        account_name: "Service revenue",
+        account_category: "Revenue",
+        normal_side: "Credit",
+        initial_balance: 22300.0,
+        statement: "IS",
+      },
+      {
+        account_number: "4100",
+        account_name: "Advertising revenue",
+        account_category: "Revenue",
+        normal_side: "Credit",
+        initial_balance: 6700.0,
+        statement: "IS",
+      },
+      {
+        account_number: "5000",
+        account_name: "Subcontracted labor",
+        account_category: "Cost of Goods",
+        normal_side: "Debit",
+        initial_balance: 8200.0,
+        statement: "IS",
+      },
+      {
+        account_number: "5100",
+        account_name: "Project materials",
+        account_category: "Cost of Goods",
+        normal_side: "Debit",
+        initial_balance: 12400.0,
+        statement: "IS",
+      },
+      {
+        account_number: "6000",
+        account_name: "Rent expense",
+        account_category: "Expense",
+        normal_side: "Debit",
+        initial_balance: 3000.0,
+        statement: "IS",
+      },
+      {
+        account_number: "6100",
+        account_name: "Payroll expense",
+        account_category: "Expense",
+        normal_side: "Debit",
+        initial_balance: 14000.0,
+        statement: "IS",
+      },
+      {
+        account_number: "6200",
+        account_name: "Marketing expense",
+        account_category: "Expense",
+        normal_side: "Debit",
+        initial_balance: 1250.0,
+        statement: "IS",
+      },
+      {
+        account_number: "6300",
+        account_name: "Software subscriptions",
+        account_category: "Expense",
+        normal_side: "Debit",
+        initial_balance: 840.0,
+        statement: "IS",
+      },
+    ];
+
+    // Demo journal entries that use the same ACME accounts
+    const DEMO_JOURNAL = [
+      {
+        id: "PR-001",
+        date: "2025-01-02",
+        description: "Owner investment",
+        debitAccountNumber: "1000",
+        creditAccountNumber: "3000",
+        debitAmount: 10000.0,
+        creditAmount: 10000.0,
+        timestamp: "2025-01-02T09:00:00",
+      },
+      {
+        id: "PR-002",
+        date: "2025-01-05",
+        description: "Service revenue on account",
+        debitAccountNumber: "1010",
+        creditAccountNumber: "4000",
+        debitAmount: 5000.0,
+        creditAmount: 5000.0,
+        timestamp: "2025-01-05T10:15:00",
+      },
+      {
+        id: "PR-003",
+        date: "2025-01-10",
+        description: "Cash collection from customer",
+        debitAccountNumber: "1000",
+        creditAccountNumber: "1010",
+        debitAmount: 3000.0,
+        creditAmount: 3000.0,
+        timestamp: "2025-01-10T14:30:00",
+      },
+      {
+        id: "PR-004",
+        date: "2025-01-15",
+        description: "Monthly office rent",
+        debitAccountNumber: "6000",
+        creditAccountNumber: "1000",
+        debitAmount: 3000.0,
+        creditAmount: 3000.0,
+        timestamp: "2025-01-15T09:00:00",
+      },
+      {
+        id: "PR-005",
+        date: "2025-01-18",
+        description: "Subcontractor invoice",
+        debitAccountNumber: "5000",
+        creditAccountNumber: "2000",
+        debitAmount: 2500.0,
+        creditAmount: 2500.0,
+        timestamp: "2025-01-18T11:45:00",
+      },
+      {
+        id: "PR-006",
+        date: "2025-01-22",
+        description: "Payment to vendor",
+        debitAccountNumber: "2000",
+        creditAccountNumber: "1000",
+        debitAmount: 1500.0,
+        creditAmount: 1500.0,
+        timestamp: "2025-01-22T13:10:00",
+      },
+      {
+        id: "PR-007",
+        date: "2025-01-25",
+        description: "Project materials on credit card",
+        debitAccountNumber: "5100",
+        creditAccountNumber: "2100",
+        debitAmount: 4000.0,
+        creditAmount: 4000.0,
+        timestamp: "2025-01-25T16:00:00",
+      },
+      {
+        id: "PR-008",
+        date: "2025-01-28",
+        description: "Credit card payment",
+        debitAccountNumber: "2100",
+        creditAccountNumber: "1000",
+        debitAmount: 2000.0,
+        creditAmount: 2000.0,
+        timestamp: "2025-01-28T09:30:00",
+      },
+      {
+        id: "PR-009",
+        date: "2025-02-01",
+        description: "Online advertising campaign",
+        debitAccountNumber: "6200",
+        creditAccountNumber: "1000",
+        debitAmount: 800.0,
+        creditAmount: 800.0,
+        timestamp: "2025-02-01T10:20:00",
+      },
+      {
+        id: "PR-010",
+        date: "2025-02-03",
+        description: "Monthly software subscriptions",
+        debitAccountNumber: "6300",
+        creditAccountNumber: "1000",
+        debitAmount: 420.0,
+        creditAmount: 420.0,
+        timestamp: "2025-02-03T08:45:00",
+      },
+      {
+        id: "PR-011",
+        date: "2025-02-05",
+        description: "Bi-weekly payroll",
+        debitAccountNumber: "6100",
+        creditAccountNumber: "1000",
+        debitAmount: 7000.0,
+        creditAmount: 7000.0,
+        timestamp: "2025-02-05T17:10:00",
+      },
+      {
+        id: "PR-012",
+        date: "2025-02-10",
+        description: "Service revenue - paid in cash",
+        debitAccountNumber: "1000",
+        creditAccountNumber: "4000",
+        debitAmount: 6000.0,
+        creditAmount: 6000.0,
+        timestamp: "2025-02-10T12:00:00",
+      },
+    ];
+
+    function fmtMoney(n) {
+      return (+n || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function applyDebit(balance, amount, normalSide) {
+      if ((normalSide || "").toLowerCase() === "debit") {
+        return balance + amount;
+      }
+      return balance - amount;
+    }
+
+    function applyCredit(balance, amount, normalSide) {
+      if ((normalSide || "").toLowerCase() === "credit") {
+        return balance + amount;
+      }
+      return balance - amount;
+    }
+
+    function renderGeneralLedger() {
+      const bodyEl = document.getElementById("ledgerBody");
+      const noEntriesMsg = document.getElementById("noEntriesMsg");
+
+      const startingBalanceEl = document.getElementById("startingBalance");
+      const totalDebitsEl = document.getElementById("totalDebits");
+      const totalCreditsEl = document.getElementById("totalCredits");
+      const endingBalanceEl = document.getElementById("endingBalance");
+
+      if (!ACME_ACCOUNTS.length) {
+        bodyEl.innerHTML = "";
+        noEntriesMsg.style.display = "block";
+        startingBalanceEl.textContent = "$0.00";
+        totalDebitsEl.textContent = "$0.00";
+        totalCreditsEl.textContent = "$0.00";
+        endingBalanceEl.textContent = "$0.00";
+        return;
+      }
+
+      noEntriesMsg.style.display = "none";
+
+      let companyStartTotal = 0;
+      let companyDebitTotal = 0;
+      let companyCreditTotal = 0;
+      let companyEndTotal = 0;
+
+      const rowsHtml = ACME_ACCOUNTS.map((account) => {
+        const normalSide = (account.normal_side || "").toLowerCase();
+        const starting = Number(account.initial_balance || 0);
+        let ending = starting;
+        let totalDebits = 0;
+        let totalCredits = 0;
+
+        // Walk every journal entry and see how it touches this account
+        DEMO_JOURNAL.forEach((entry) => {
+          if (entry.debitAccountNumber === account.account_number) {
+            const amt = Number(entry.debitAmount || 0);
+            totalDebits += amt;
+            ending = applyDebit(ending, amt, account.normal_side);
+          }
+          if (entry.creditAccountNumber === account.account_number) {
+            const amt = Number(entry.creditAmount || 0);
+            totalCredits += amt;
+            ending = applyCredit(ending, amt, account.normal_side);
+          }
+        });
+
+        // Add to company totals
+        companyStartTotal += starting;
+        companyDebitTotal += totalDebits;
+        companyCreditTotal += totalCredits;
+        companyEndTotal += ending;
+
+        return `
+          <tr>
+            <td>${account.account_number}</td>
+            <td>${account.account_name}</td>
+            <td>${account.account_category}</td>
+            <td>${account.normal_side}</td>
+            <td>${account.statement}</td>
+            <td class="right">${fmtMoney(starting)}</td>
+            <td class="right">${totalDebits ? fmtMoney(totalDebits) : ""}</td>
+            <td class="right">${totalCredits ? fmtMoney(totalCredits) : ""}</td>
+            <td class="right">${fmtMoney(ending)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      bodyEl.innerHTML = rowsHtml;
+
+      // Fill summary boxes at the top
+      startingBalanceEl.textContent = "$" + fmtMoney(companyStartTotal);
+      totalDebitsEl.textContent = "$" + fmtMoney(companyDebitTotal);
+      totalCreditsEl.textContent = "$" + fmtMoney(companyCreditTotal);
+      endingBalanceEl.textContent = "$" + fmtMoney(companyEndTotal);
+    }
+
+    document.addEventListener("DOMContentLoaded", renderGeneralLedger);
+
+
+
+    (function () {
+      const user = document.getElementById("userProfile");
+      const userName = document.getElementById("headerUserName");
+      const userRole = document.getElementById("headerUserRole");
+      const emailLink = document.getElementById("emailLink");
+      const homeLink = document.getElementById("headerHomeLink");
+      const logoutBtn = document.getElementById("logout-btn");
+      const menu = document.getElementById("user-menu");
+
+      // Load session
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("sf_session") || "null");
+      } catch {}
+
+      // Default fallback
+      if (!session) {
+        userName.textContent = "Guest";
+        userRole.textContent = "Not logged in";
+        emailLink.href = "#";
+        homeLink.href = "login.html";
+      } else {
+        // Update name + role
+        userName.textContent = session.name || "User";
+        userRole.textContent =
+          session.role === "admin"
+            ? "Administrator"
+            : session.role === "manager"
+            ? "Manager"
+            : session.role === "accountant"
+            ? "Accountant"
+            : "User";
+
+        // Update email link
+        if (session.role === "admin") emailLink.href = "admin-email.html";
+        if (session.role === "manager") emailLink.href = "manager-email.html";
+        if (session.role === "accountant") emailLink.href = "accountant-email.html";
+
+        // Update home link based on role
+        if (session.role === "admin") homeLink.href = "admin.html";
+        if (session.role === "manager") homeLink.href = "manager.html";
+        if (session.role === "accountant") homeLink.href = "accountant.html";
+      }
+
+      // Profile menu toggle
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        menu.setAttribute(
+          "aria-hidden",
+          String(!user.classList.contains("open"))
+        );
+      });
+
+      // Close on click away
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ESC closes menu
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("sf_session");
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+</body>
+</html>

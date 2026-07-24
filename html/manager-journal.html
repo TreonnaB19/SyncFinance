@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manager Journal Review | SyncFinance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Shared styles -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="manager-ui.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@200;400;600;800&family=SUSE+Mono:wght@300;500;700&family=Source+Code+Pro:wght@300;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --green: #22EE77;
+      --gold: #D4AF37;
+      --blue: #002D62;
+      --offwhite: #f5f7fb;
+      --jet: #333333;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      margin: 0;
+      color: var(--jet);
+    }
+
+    main.manager-journal-main {
+      max-width: 1100px;
+      margin: 32px auto 40px;
+      padding: 0 16px;
+    }
+
+    .mgr-journal-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
+    }
+
+    .mgr-journal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mgr-journal-header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--blue);
+    }
+
+    .mgr-journal-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 160px;
+      flex: 1 1 160px;
+    }
+
+    .filter-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+      font-size: 0.9rem;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn.primary {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .summary-row {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .entry-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card {
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      background: #ffffff;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03);
+      font-size: 0.9rem;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .entry-header-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .badge.ref {
+      background: #eef2ff;
+      color: #1d4ed8;
+    }
+
+    .badge.status {
+      text-transform: capitalize;
+    }
+
+    .badge.status.status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.status.status-approved {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.status.status-rejected {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .entry-main {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .entry-description {
+      flex: 2 1 230px;
+    }
+
+    .entry-accounts {
+      flex: 1.4 1 200px;
+    }
+
+    .entry-accounts div {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+      font-size: 0.85rem;
+    }
+
+    .entry-accounts div span:first-child {
+      max-width: 70%;
+    }
+
+    .entry-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 8px;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .comment-box {
+        width: 50%;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        padding: 4px 6px;
+        resize: vertical;
+        min-height: 22px;   /* much smaller */
+        max-height: 64px;   /* so it doesn’t get huge */
+        font-size: 0.8rem;
+        line-height: 1.2;
+    }
+
+
+    .error-text {
+      font-size: 0.78rem;
+      color: #b91c1c;
+      margin-top: 3px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .btn.approve {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn.reject {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    .btn[disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    @media (max-width: 720px) {
+      .mgr-journal-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .entry-footer {
+        align-items: stretch;
+      }
+
+      .actions-row {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--HEADER-->
+   <header class="main-header" id="appHeader">
+    <a id="headerHomeLink" href="#">
+      <img src="./images/full-logo.png" alt="SyncFinance Logo" class="full-logo">
+    </a>
+
+    <div class="header-right">
+      <a class="email-icon" id="emailLink" href="#">
+        <img src="./images/email-icon.png" alt="Email">
+      </a>
+
+      <div class="user" id="userProfile">
+        <img src="./images/user-profile.png" alt="User Profile Logo">
+
+        <div class="name-role">
+          <p id="headerUserName">User</p>
+          <p id="headerUserRole">Role</p>
+        </div>
+
+        <div class="user-menu" id="user-menu" aria-hidden="true" role="menu">
+          <button id="logout-btn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="manager-journal-main">
+    <section class="mgr-journal-card">
+      <header class="mgr-journal-header">
+        <div>
+          <h1>Journal entries for manager review</h1>
+          <p class="mgr-journal-subtitle">
+            Approve or reject journal entries submitted by accountants. Comments are required when rejecting.
+          </p>
+        </div>
+      </header>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="pending" selected>Pending only</option>
+            <option value="all">All statuses</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="typeFilter">Entry type</label>
+          <select id="typeFilter">
+            <option value="all" selected>All types</option>
+            <option value="standard">Standard</option>
+            <option value="adjusting">Adjusting</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="searchFilter">Search description or reference</label>
+          <input
+            id="searchFilter"
+            type="text"
+            placeholder="Search by description, reference, or account"
+          />
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="btn secondary" id="clearFiltersBtn">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <p class="summary-row" id="summaryRow"></p>
+
+      <div class="entry-list" id="entryList"></div>
+      <p class="empty-state" id="emptyState" style="display:none;">
+        No entries match the current filters.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // Profile menu + logout + session name/role
+    (function () {
+      const user = document.querySelector(".user");
+      if (!user) return;
+      const menu = user.querySelector("#user-menu");
+      const logoutBtn = user.querySelector("#logout-btn");
+
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        if (menu) menu.setAttribute("aria-hidden", String(!user.classList.contains("open")));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          if (menu) menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          if (menu) menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          localStorage.removeItem("sf_session");
+          window.location.href = "login.html";
+        });
+      }
+
+      // Optional: pull name/role from sf_session
+      try {
+        const session = JSON.parse(localStorage.getItem("sf_session") || "null");
+        if (session) {
+          const nameEl = user.querySelector(".name-role p:first-child");
+          const roleEl = user.querySelector(".name-role p:last-child");
+          if (nameEl && session.name) nameEl.textContent = session.name;
+          if (roleEl && session.role) {
+            roleEl.textContent =
+              session.role.charAt(0).toUpperCase() + session.role.slice(1);
+          }
+        }
+      } catch {}
+    })();
+  </script>
+
+  <script>
+    const JOURNAL_KEY = "sf_journal_entries";
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(JOURNAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(entries));
+    }
+
+    function fmtMoney(value) {
+      if (value == null || isNaN(value)) return "";
+      return Number(value).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const entryList = document.getElementById("entryList");
+      const emptyState = document.getElementById("emptyState");
+      const summaryRow = document.getElementById("summaryRow");
+
+      const statusFilter = document.getElementById("statusFilter");
+      const typeFilter = document.getElementById("typeFilter");
+      const searchFilter = document.getElementById("searchFilter");
+      const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+
+      let allEntries = loadEntries();
+
+      function applyFilters() {
+        const statusVal = statusFilter.value;
+        const typeVal = typeFilter.value;
+        const searchVal = (searchFilter.value || "").toLowerCase().trim();
+
+        const filtered = allEntries.filter((e) => {
+          const status = (e.status || "pending").toLowerCase();
+          const type = (e.entryType || e.type || "standard").toLowerCase();
+
+          let statusOk = true;
+          let typeOk = true;
+          let searchOk = true;
+
+          if (statusVal !== "all") {
+            statusOk = status === statusVal;
+          }
+
+          if (typeVal !== "all") {
+            typeOk = type === typeVal;
+          }
+
+          if (searchVal) {
+            const haystack = [
+              e.description || "",
+              e.reference || "",
+              e.id || "",
+              e.debitAccountName || "",
+              e.creditAccountName || ""
+            ]
+              .join(" ")
+              .toLowerCase();
+
+            searchOk = haystack.includes(searchVal);
+          }
+
+          return statusOk && typeOk && searchOk;
+        });
+
+        renderList(filtered);
+      }
+
+      function renderList(entries) {
+        entryList.innerHTML = "";
+
+        if (!entries.length) {
+          emptyState.style.display = "block";
+          summaryRow.textContent = "No entries available for review.";
+          return;
+        }
+
+        emptyState.style.display = "none";
+
+        const total = allEntries.length;
+        const shown = entries.length;
+
+        summaryRow.textContent =
+          shown === total
+            ? `Showing all ${total} entries.`
+            : `Showing ${shown} of ${total} entries (filtered).`;
+
+        entries.forEach((e) => {
+          const card = document.createElement("article");
+          card.className = "entry-card";
+
+          const statusRaw = e.status || "pending";
+          const status = statusRaw.toLowerCase();
+          let statusClass = "status-pending";
+          if (status === "approved") statusClass = "status-approved";
+          if (status === "rejected") statusClass = "status-rejected";
+
+          const clientName = e.clientName || "";
+          const typeLabel = e.entryType || e.type || "standard";
+
+          // 🔹 If rejected and no description, inject a mock description and save it
+          let description = e.description || "";
+          if (!description && status === "rejected") {
+            description = "Entry was rejected. Please refer to manager comments for more details.";
+            const idx = allEntries.findIndex(
+              (en) => (en.id || en.reference) === (e.id || e.reference)
+            );
+            if (idx !== -1) {
+              allEntries[idx].description = description;
+              saveEntries(allEntries);
+            }
+          }
+
+          // show buttons only if status is pending/created/blank
+          const canReview =
+            status === "pending" ||
+            status === "created" ||
+            status === "";
+
+          const actionsHtml = canReview
+            ? `
+              <div class="actions-row">
+                <button
+                  type="button"
+                  class="btn approve"
+                  data-approve="${e.id || e.reference || ''}"
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  class="btn reject"
+                  data-reject="${e.id || e.reference || ''}"
+                >
+                  Reject
+                </button>
+              </div>
+            `
+            : ""; // no buttons if approved/rejected
+
+          card.innerHTML = `
+            <div class="entry-header">
+              <div class="entry-header-left">
+                <strong>${e.date || ""}</strong>
+                <span class="badge ref">${e.id || e.reference || "No ref"}</span>
+                <span class="badge status ${statusClass}">${statusRaw || "pending"}</span>
+                ${
+                  clientName
+                    ? `<span class="badge" style="background:#eef2ff;color:#1e293b;">${clientName}</span>`
+                    : ""
+                }
+              </div>
+              <div>
+                <span style="font-size:0.8rem;color:#6b7280;">Type: ${typeLabel}</span>
+              </div>
+            </div>
+
+            <div class="entry-main">
+              <div class="entry-description">
+                <strong>Description</strong>
+                <p style="margin:4px 0 0;">${description}</p>
+              </div>
+              <div class="entry-accounts">
+                <strong>Accounts</strong>
+                <div>
+                  <span>Debit: ${e.debitAccountName || ""}</span>
+                  <span>${e.debitAmount != null ? fmtMoney(e.debitAmount) : ""}</span>
+                </div>
+                <div>
+                  <span>Credit: ${e.creditAccountName || ""}</span>
+                  <span>${e.creditAmount != null ? fmtMoney(e.creditAmount) : ""}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="entry-footer">
+              <div style="flex:1 1 60%; min-width:220px;">
+                <label style="display:block; margin-bottom:2px;">Manager comment (required if rejecting)</label>
+                <textarea 
+                class="comment-box" 
+                rows="1"
+                data-id="${e.id}"
+                ${e.status !== "created" ? "disabled" : ""}
+                >${e.managerComment || ""}</textarea>
+
+                <div class="error-text" data-error-for="${e.id || e.reference || ""}" style="display:none;">
+                  Comment is required when rejecting an entry.
+                </div>
+              </div>
+
+              ${actionsHtml}
+            </div>
+          `;
+
+          entryList.appendChild(card);
+        });
+      }
+
+      function updateStatus(id, newStatus) {
+        const idx = allEntries.findIndex((e) => (e.id || e.reference) === id);
+        if (idx === -1) return;
+
+        const entry = allEntries[idx];
+        const textarea = document.querySelector(
+          `.comment-box[data-id="${id}"]`
+        );
+        const errorEl = document.querySelector(
+          `.error-text[data-error-for="${id}"]`
+        );
+
+        const comment = textarea ? textarea.value.trim() : "";
+
+        if (newStatus === "rejected" && !comment) {
+          if (errorEl) errorEl.style.display = "block";
+          if (textarea) textarea.focus();
+          return;
+        }
+        if (errorEl) errorEl.style.display = "none";
+
+        entry.status = newStatus;
+        entry.managerComment = comment;
+        allEntries[idx] = entry;
+        saveEntries(allEntries);
+        applyFilters();
+      }
+
+      // Filters
+      statusFilter.addEventListener("change", applyFilters);
+      typeFilter.addEventListener("change", applyFilters);
+      searchFilter.addEventListener("input", applyFilters);
+      clearFiltersBtn.addEventListener("click", () => {
+        statusFilter.value = "pending";
+        typeFilter.value = "all";
+        searchFilter.value = "";
+        applyFilters();
+      });
+
+      // Approve / Reject events
+      entryList.addEventListener("click", (e) => {
+        const approveBtn = e.target.closest("button.btn.approve");
+        const rejectBtn = e.target.closest("button.btn.reject");
+
+        if (approveBtn) {
+          const id = approveBtn.getAttribute("data-approve");
+          updateStatus(id, "approved");
+        }
+
+        if (rejectBtn) {
+          const id = rejectBtn.getAttribute("data-reject");
+          updateStatus(id, "rejected");
+        }
+      });
+
+      // Initial render
+      applyFilters();
+    });
+
+
+
+    (function () {
+      const user = document.getElementById("userProfile");
+      const userName = document.getElementById("headerUserName");
+      const userRole = document.getElementById("headerUserRole");
+      const emailLink = document.getElementById("emailLink");
+      const homeLink = document.getElementById("headerHomeLink");
+      const logoutBtn = document.getElementById("logout-btn");
+      const menu = document.getElementById("user-menu");
+
+      // Load session
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("sf_session") || "null");
+      } catch {}
+
+      // Default fallback
+      if (!session) {
+        userName.textContent = "Guest";
+        userRole.textContent = "Not logged in";
+        emailLink.href = "#";
+        homeLink.href = "login.html";
+      } else {
+        // Update name + role
+        userName.textContent = session.name || "User";
+        userRole.textContent =
+          session.role === "admin"
+            ? "Administrator"
+            : session.role === "manager"
+            ? "Manager"
+            : session.role === "accountant"
+            ? "Accountant"
+            : "User";
+
+        // Update email link
+        if (session.role === "admin") emailLink.href = "admin-email.html";
+        if (session.role === "manager") emailLink.href = "manager-email.html";
+        if (session.role === "accountant") emailLink.href = "accountant-email.html";
+
+        // Update home link based on role
+        if (session.role === "admin") homeLink.href = "admin.html";
+        if (session.role === "manager") homeLink.href = "manager.html";
+        if (session.role === "accountant") homeLink.href = "accountant.html";
+      }
+
+      // Profile menu toggle
+      user.addEventListener("click", () => {
+        user.classList.toggle("open");
+        menu.setAttribute(
+          "aria-hidden",
+          String(!user.classList.contains("open"))
+        );
+      });
+
+      // Close on click away
+      document.addEventListener("click", (e) => {
+        if (!user.contains(e.target)) {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ESC closes menu
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          user.classList.remove("open");
+          menu.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout
+      logoutBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("sf_session");
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+</body>
+</html>
+
