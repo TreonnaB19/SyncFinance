@@ -13,13 +13,13 @@ public class JournalEntryController {
     @Autowired
     private JournalService journalService;
 
-    // ✅ Returns all journal entries for a given status (PENDING, APPROVED, REJECTED)
+    // Status (PENDING, APPROVED, REJECTED)
     @GetMapping("/status/{status}")
     public ResponseEntity<List<JournalEntry>> findByStatus(@PathVariable JournalStatus status) {
         return ResponseEntity.ok(journalService.getEntriesByStatus(status));
     }
 
-    // ✅ Optional shortcuts — so you can visit these directly
+    // Optional Shortcuts
     @GetMapping("/approved")
     public ResponseEntity<List<JournalEntry>> getApproved() {
         return ResponseEntity.ok(journalService.getEntriesByStatus(JournalStatus.APPROVED));
